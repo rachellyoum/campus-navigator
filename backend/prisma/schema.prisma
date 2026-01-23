@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Building {
+  id    String @id @default(uuid())
+  name  String
+  code  String @unique
+  lat   Float
+  lng   Float
+  nodes Node[]
+}
+
+model Node {
+  id         String   @id @default(uuid())
+  lat        Float
+  lng        Float
+  kind       String
+  buildingId String?
+  building   Building? @relation(fields: [buildingId], references: [id])
+
+  fromEdges  Edge[] @relation("FromNode")
+  toEdges    Edge[] @relation("ToNode")
+}
+
+model Edge {
+  id               String @id @default(uuid())
+  fromNodeId       String
+  toNodeId         String
+  distanceM        Float
+  inclinePct       Float?
+  hasStairs        Boolean @default(false)
+  isRamp           Boolean @default(false)
+  isOutdoor        Boolean @default(true)
+  requiresElevator Boolean @default(false)
+  isAccessible     Boolean @default(true)
+
+  fromNode Node @relation("FromNode", fields: [fromNodeId], references: [id])
+  toNode   Node @relation("ToNode", fields: [toNodeId], references: [id])
+
+  @@index([fromNodeId])
+  @@index([toNodeId])
+}
